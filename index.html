@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#04141d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>DEEP HUNTER — صيد من القارب</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;background:#04141d;color:#eaf6ff;
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",sans-serif;
+  touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#cv{position:fixed;inset:0;display:block;touch-action:none;z-index:1}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none}
+.hud-top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;left:10px;display:flex;gap:7px;flex-direction:row-reverse;justify-content:flex-start}
+.chip{background:rgba(4,26,38,.66);border:1px solid rgba(120,220,255,.3);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:800;
+  display:flex;gap:5px;align-items:center;color:#dff4ff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.chip b{font-weight:900;font-variant-numeric:tabular-nums}
+.chip .lbl{font-size:11.5px;font-weight:700;color:#9fd6e8}
+#hint{position:absolute;top:calc(env(safe-area-inset-top,0px) + 52px);right:0;left:0;text-align:center;font-size:14px;font-weight:700;
+  color:#cdeeff;text-shadow:0 2px 6px rgba(0,0,0,.75);padding:0 24px;transition:opacity .25s;opacity:.95}
+#joy{position:fixed;width:132px;height:132px;border-radius:50%;border:2px solid rgba(150,230,255,.35);
+  background:radial-gradient(circle,rgba(120,220,255,.12),rgba(120,220,255,.02) 70%);transform:translate(-50%,-50%);
+  display:none;z-index:3;pointer-events:none}
+#knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(190,238,255,.85),rgba(58,166,201,.75) 60%,rgba(27,108,139,.7));box-shadow:0 0 14px rgba(90,220,255,.35)}
+.rightCol{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:auto}
+.mini{pointer-events:auto;width:66px;height:40px;border-radius:12px;border:1px solid rgba(130,225,255,.35);
+  background:rgba(6,32,46,.72);color:#d6f2ff;font-size:13px;font-weight:800;font-family:inherit}
+#btnAct{pointer-events:auto;width:112px;height:112px;border-radius:50%;border:2px solid rgba(160,240,255,.5);
+  background:radial-gradient(circle at 38% 30%,#2fd6a8,#0f8f78 62%,#0a6b5b);
+  color:#06231d;font-size:17px;font-weight:900;font-family:inherit;letter-spacing:-.2px;
+  box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 0 rgba(47,214,168,.45);transition:transform .08s,box-shadow .2s}
+#btnAct:active{transform:scale(.94)}
+#btnAct.cast{background:radial-gradient(circle at 38% 30%,#6fe3ff,#128bb5 62%,#0a5f80);color:#04202c}
+#btnAct.bite{background:radial-gradient(circle at 38% 30%,#ffd479,#f08a1d 60%,#b85c06);color:#3a1c00;animation:pulse .45s infinite alternate}
+#btnAct.reel{background:radial-gradient(circle at 38% 30%,#ff9b8a,#e8432c 62%,#a52213);color:#2b0600}
+#btnAct.off{opacity:.42}
+@keyframes pulse{from{transform:scale(1);box-shadow:0 0 0 0 rgba(255,190,80,.5)}to{transform:scale(1.07);box-shadow:0 0 0 16px rgba(255,190,80,0)}}
+.overlay{position:fixed;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:radial-gradient(120% 90% at 50% 0%,#0b3d52 0%,#052330 55%,#03141d 100%)}
+.overlay.hide{display:none}
+.start-inner{width:100%;max-width:420px;text-align:center}
+.logo{font-size:44px;font-weight:900;letter-spacing:1px;color:#7fe9ff;text-shadow:0 0 26px rgba(90,220,255,.55);line-height:1}
+.logo span{display:block;color:#fff;font-size:34px;letter-spacing:6px}
+.sub{color:#9fd6e8;font-size:13px;font-weight:700;margin-top:6px}
+.howto{list-style:none;padding:0;margin:22px 0 18px;text-align:right;font-size:14.5px;line-height:1.65;color:#cfeeff}
+.howto li{background:rgba(9,44,60,.6);border:1px solid rgba(110,210,245,.22);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.howto li b{color:#7fe9ff}
+.best{margin-top:14px;font-size:13px;color:#8fc6da;font-weight:700}
+.btn{pointer-events:auto;font-family:inherit;font-weight:900;font-size:15px;border-radius:14px;border:1px solid rgba(140,225,255,.3);
+  background:rgba(9,44,60,.85);color:#d9f3ff;padding:13px 16px}
+.btn.primary{background:linear-gradient(180deg,#2fd6a8,#0f8f78);color:#04231d;border-color:rgba(160,255,230,.5)}
+.btn.big{width:100%;font-size:18px;padding:16px;margin-top:6px}
+.btn:disabled{opacity:.4}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:7;transform:translateY(110%);transition:transform .26s ease-out;
+  background:linear-gradient(180deg,#0a2d3e,#061a25);border-top:2px solid rgba(120,220,255,.35);
+  border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:86%;overflow:auto}
+.sheet.open{transform:translateY(0)}
+.sheet-inner{max-width:480px;margin:0 auto}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:17px}
+.res-head{text-align:center;font-size:20px;font-weight:900;color:#ffd479;margin-bottom:4px}
+#resFish{display:block;margin:0 auto;width:220px;height:110px}
+.res-name{text-align:center;font-size:22px;font-weight:900;margin:2px 0 12px}
+.res-grid{display:flex;gap:8px;margin-bottom:14px}
+.res-grid>div{flex:1;background:rgba(9,44,60,.7);border:1px solid rgba(110,210,245,.2);border-radius:12px;padding:9px;text-align:center}
+.res-grid .k{display:block;font-size:11.5px;color:#8fc6da;font-weight:700;margin-bottom:3px}
+.res-grid b{font-size:17px;color:#fff}
+.row{display:flex;gap:9px}
+.row .btn{flex:1}
+.up{display:flex;align-items:center;gap:10px;background:rgba(9,44,60,.66);border:1px solid rgba(110,210,245,.2);
+  border-radius:14px;padding:11px 12px;margin-bottom:9px}
+.up .ic{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:rgba(47,214,168,.16);
+  border:1px solid rgba(47,214,168,.45);color:#6ff0c8;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.up .txt{flex:1;min-width:0}
+.up .nm{font-size:14.5px;font-weight:900}
+.up .ds{font-size:11.5px;color:#8fc6da;font-weight:700;margin-top:2px}
+.up .lv{display:flex;gap:3px;margin-top:5px}
+.up .dot{width:14px;height:5px;border-radius:3px;background:rgba(140,225,255,.22)}
+.up .dot.on{background:#2fd6a8;box-shadow:0 0 8px rgba(47,214,168,.7)}
+.up button{font-family:inherit;font-weight:900;font-size:13.5px;border-radius:11px;padding:10px 11px;min-width:84px;
+  border:1px solid rgba(140,225,255,.35);background:linear-gradient(180deg,#2fd6a8,#0f8f78);color:#04231d}
+.up button:disabled{background:rgba(255,255,255,.07);color:#7fa3b5;border-color:rgba(255,255,255,.1)}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 96px);transform:translateX(-50%) translateY(-8px);
+  background:rgba(6,32,46,.92);border:1px solid rgba(130,225,255,.35);color:#dff4ff;padding:9px 16px;border-radius:999px;
+  font-size:13.5px;font-weight:800;opacity:0;transition:opacity .2s,transform .2s;z-index:8;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="hud">
+  <div class="hud-top">
+    <div class="chip"><span class="lbl">كوينز</span><b id="uiCoins">0</b></div>
+    <div class="chip"><span class="lbl">نقاط</span><b id="uiScore">0</b></div>
+    <div class="chip"><span class="lbl">أفضل</span><b id="uiBest">0</b></div>
+  </div>
+  <div id="hint">اسحب إصبعك على الشاشة عشان تسوق القارب</div>
+  <div class="rightCol">
+    <button id="btnCam" class="mini">منظر</button>
+    <button id="btnShop" class="mini">المتجر</button>
+    <button id="btnAct" class="act">ارمي الطعم</button>
+  </div>
+</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="toast" class="toast"></div>
+
+<div id="startScreen" class="overlay">
+  <div class="start-inner">
+    <div class="logo">DEEP<span>HUNTER</span></div>
+    <div class="sub">قارب سريع · بحر مفتوح · صيد</div>
+    <ul class="howto">
+      <li><b>سوق:</b> حط إصبعك على الشاشة وحرّكه، القارب بيلف ناحية إصبعك.</li>
+      <li><b>لاقي السمك:</b> الدواير المضيئة في المية فيها سمك. قرّب منها.</li>
+      <li><b>اصطاد:</b> دوس «ارمي الطعم»، استنى العضة، دوس «اقبض!»، وبعدها دوس بسرعة على «شدّ!».</li>
+    </ul>
+    <button id="btnStart" class="btn primary big">يلا نصطاد</button>
+    <div class="best" id="startBest">أفضل نتيجة: 0 · أكبر صيدة: —</div>
+  </div>
+</div>
+
+<div id="resultSheet" class="sheet">
+  <div class="sheet-inner">
+    <div class="res-head" id="resHead">صيدة!</div>
+    <canvas id="resFish" width="440" height="220"></canvas>
+    <div class="res-name" id="resName">—</div>
+    <div class="res-grid">
+      <div><span class="k">الوزن</span><b id="resWeight">—</b></div>
+      <div><span class="k">الكوينز</span><b id="resCoins">—</b></div>
+      <div><span class="k">النقاط</span><b id="resScore">—</b></div>
+    </div>
+    <div class="row">
+      <button id="btnNext" class="btn primary">كمّل الصيد</button>
+      <button id="btnShop2" class="btn">المتجر</button>
+    </div>
+  </div>
+</div>
+
+<div id="shopSheet" class="sheet">
+  <div class="sheet-inner">
+    <div class="sheet-head"><b>المتجر</b><span class="chip">🪙 <b id="shopCoins">0</b></span></div>
+    <div id="shopList"></div>
+    <button id="btnCloseShop" class="btn primary" style="width:100%;margin-top:6px">قفل</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var cv = $('cv'), ctx = cv.getContext('2d');
+var DPR = 1, VW = 0, VH = 0;
+function resize(){
+  VW = window.innerWidth; VH = window.innerHeight;
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(VW*DPR); cv.height = Math.round(VH*DPR);
+  cv.style.width = VW+'px'; cv.style.height = VH+'px';
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function(){ setTimeout(resize, 180); });
+resize();
+
+/* ---------- save ---------- */
+var KEY = 'deephunter.v1';
+var save = { coins: 0, best: 0, caught: 0, bestFish: '', bestFishKg: 0, up: { engine: 1, rod: 1, line: 1, bait: 1 } };
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) {
+    var o = JSON.parse(raw);
+    if (o && typeof o === 'object') {
+      save.coins = Math.max(0, +o.coins || 0);
+      save.best = Math.max(0, +o.best || 0);
+      save.caught = Math.max(0, +o.caught || 0);
+      save.bestFish = typeof o.bestFish === 'string' ? o.bestFish : '';
+      save.bestFishKg = Math.max(0, +o.bestFishKg || 0);
+      if (o.up) for (var k in save.up) save.up[k] = Math.min(5, Math.max(1, +o.up[k] || 1));
+    }
+  }
+} catch (e) {}
+function persist(){ try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+
+var score = 0;
+
+/* ---------- audio ---------- */
+var AC = null;
+function initAudio(){
+  if (AC) { if (AC.state === 'suspended') { try { AC.resume(); } catch(e){} } return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+}
+function tone(freq, dur, type, gain, when){
+  if (!AC) return;
+  try {
+    var t0 = AC.currentTime + (when || 0);
+    var o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.12, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+function sfxCast(){ tone(300, 0.16, 'triangle', 0.07); tone(520, 0.1, 'triangle', 0.05, 0.08); }
+function sfxSplash(){ tone(180, 0.14, 'sine', 0.06); }
+function sfxBite(){ tone(900, 0.08, 'square', 0.1); tone(1250, 0.09, 'square', 0.1, 0.1); }
+function sfxCatch(){ [523,659,784,1047].forEach(function(f,i){ tone(f, 0.2, 'sine', 0.1, i*0.085); }); }
+function sfxFail(){ tone(260, 0.18, 'sawtooth', 0.07); tone(170, 0.26, 'sawtooth', 0.07, 0.14); }
+function sfxTap(){ tone(430, 0.045, 'sine', 0.045); }
+function sfxBuy(){ tone(660, 0.1, 'sine', 0.09); tone(990, 0.14, 'sine', 0.09, 0.09); }
+function buzz(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+/* ---------- upgrades ---------- */
+var UPG = {
+  engine: { name: 'محرك أقوى', desc: 'القارب يبقى أسرع', max: 5, base: 120, mul: 1.95, ic: '🚤' },
+  rod:    { name: 'صنارة أقوى', desc: 'الشد أسرع والسمك بيتعب بسرعة', max: 5, base: 100, mul: 1.9, ic: '🎣' },
+  line:   { name: 'خط أطول', desc: 'ترمي الطعم لمسافة أبعد', max: 5, base: 140, mul: 1.95, ic: '🧵' },
+  bait:   { name: 'طعم أحسن', desc: 'السمك يعض أسرع', max: 5, base: 90, mul: 1.85, ic: '🪱' }
+};
+function upCost(k){ return Math.round(UPG[k].base * Math.pow(UPG[k].mul, save.up[k]-1)); }
+function derived(){
+  return {
+    maxSpeed: 215 + (save.up.engine-1)*36,
+    turn: 2.15,
+    castRange: 235 + (save.up.line-1)*46,
+    reel: 0.088 + (save.up.rod-1)*0.021,
+    biteMul: 1 - (save.up.bait-1)*0.115
+  };
+}
+
+/* ---------- world ---------- */
+var WORLD = 6000;
+function rand(a,b){ return a + Math.random()*(b-a); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+
+var islands = [];
+(function(){
+  var s = [[900,900,150],[5150,1150,190],[1450,4620,170],[4380,4420,215],[3050,680,125],[700,3050,140],[5320,3020,165],[2620,5020,135]];
+  for (var i=0;i<s.length;i++) islands.push({ x:s[i][0], y:s[i][1], r:s[i][2], sd:i*13+5 });
+})();
+
+var boat = { x: WORLD/2, y: WORLD/2, a: -Math.PI/2, v: 0 };
+var cam = { x: boat.x, y: boat.y, zoom: 0.95, rot: 0 };
+var camMode = 0; // 0 = top, 1 = close
+var TZ = 0.95, TR = 0;
+
+/* ---------- fish ---------- */
+var SPECIES = [
+  { n:'سردين',      t:'common',   c:14,  w:[0.15,0.45], b:'#d5e8f1', f:'#7fa2b4' },
+  { n:'ماكريل',     t:'common',   c:22,  w:[0.4,1.1],   b:'#a9c9d8', f:'#4f7f96' },
+  { n:'بوري',       t:'common',   c:30,  w:[0.6,1.8],   b:'#cfcaab', f:'#8d8a6a' },
+  { n:'شعور',       t:'uncommon', c:46,  w:[1.0,2.6],   b:'#ecd9b2', f:'#b39a6d' },
+  { n:'قاروص',      t:'uncommon', c:62,  w:[1.2,3.5],   b:'#c9e2cc', f:'#7aa383' },
+  { n:'كنعد',       t:'rare',     c:110, w:[2.5,7.0],   b:'#c3dcf3', f:'#5f86b0' },
+  { n:'تونة',       t:'rare',     c:175, w:[6,18],      b:'#93b9d2', f:'#3f6d8c' },
+  { n:'سمكة سيف',   t:'epic',     c:285, w:[15,40],     b:'#bdcddc', f:'#4b6c86' },
+  { n:'قرش صغير',   t:'epic',     c:430, w:[25,70],     b:'#9fabb8', f:'#4a5561' }
+];
+var TIERW = { common: 50, uncommon: 28, rare: 16, epic: 6 };
+function rollFish(hot){
+  var w = { common: TIERW.common, uncommon: TIERW.uncommon, rare: TIERW.rare, epic: TIERW.epic };
+  if (hot) { w.common *= 0.4; w.rare *= 1.8; w.epic *= 2.4; }
+  var tot = w.common + w.uncommon + w.rare + w.epic, r = Math.random()*tot, tier = 'common';
+  var order = ['common','uncommon','rare','epic'];
+  for (var i=0;i<order.length;i++){ r -= w[order[i]]; if (r <= 0) { tier = order[i]; break; } }
+  var pool = SPECIES.filter(function(s){ return s.t === tier; });
+  var sp = pick(pool);
+  var wt = rand(sp.w[0], sp.w[1]);
+  var span = (sp.w[1]-sp.w[0]) || 1;
+  var coins = Math.round(sp.c * (0.78 + 0.5*((wt-sp.w[0])/span)));
+  return { sp: sp, wt: wt, coins: coins };
+}
+
+/* ---------- zones ---------- */
+var zones = [];
+function farFromIslands(x,y,pad){
+  for (var i=0;i<islands.length;i++){ if (Math.hypot(islands[i].x-x, islands[i].y-y) < islands[i].r+pad) return false; }
+  return true;
+}
+function spawnZone(avoid){
+  for (var t=0;t<60;t++){
+    var x = rand(400, WORLD-400), y = rand(400, WORLD-400);
+    if (!farFromIslands(x,y,170)) continue;
+    if (avoid && Math.hypot(avoid.x-x, avoid.y-y) < 700) continue;
+    var bad = false;
+    for (var j=0;j<zones.length;j++){ if (Math.hypot(zones[j].x-x, zones[j].y-y) < 520) { bad = true; break; } }
+    if (bad) continue;
+    var z = { x:x, y:y, r: rand(100,140), ph: Math.random()*6.28, hot: Math.random() < 0.22, big: 0 };
+    zones.push(z);
+    return z;
+  }
+  return null;
+}
+for (var zi=0; zi<16; zi++) spawnZone(null);
+
+/* ---------- fishing state ---------- */
+var F = { st:'idle', t:0, bob:null, from:null, target:null, zone:null, fish:null, biteT:0, missT:0, prog:0, surge:0, surgeT:0, landT:0, lastMsg:'' };
+
+/* ---------- particles ---------- */
+var parts = [], floats = [], rings = [];
+function splash(x,y,n){
+  for (var i=0;i<n;i++){
+    var a = Math.random()*6.283, s = rand(20,90);
+    parts.push({ x:x, y:y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, life:rand(0.3,0.7), t:0, r:rand(1.5,3.6) });
+  }
+  rings.push({ x:x, y:y, t:0, life:0.8, r0:6, r1:46 });
+}
+function addFloat(txt,x,y,col){
+  floats.push({ txt:txt, x:x, y:y, t:0, life:1.5, col:col||'#7fe9ff' });
+}
+
+/* ---------- UI ---------- */
+function setHint(s){ var el=$('hint'); if (el.textContent !== s) el.textContent = s; }
+function toast(s){
+  var el = $('toast'); el.textContent = s; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('show'); }, 1500);
+}
+function fmt(n){ return String(Math.round(n)); }
+function updateHUD(){
+  $('uiCoins').textContent = fmt(save.coins);
+  $('uiScore').textContent = fmt(score);
+  $('uiBest').textContent = fmt(save.best);
+  $('shopCoins').textContent = fmt(save.coins);
+}
+function actLabel(){
+  var b = $('btnAct');
+  b.className = 'act';
+  switch (F.st) {
+    case 'idle':  b.textContent = 'ارمي الطعم'; b.classList.add('cast'); break;
+    case 'cast':  b.textContent = '...'; b.classList.add('off'); break;
+    case 'wait':  b.textContent = 'اسحب'; break;
+    case 'bite':  b.textContent = 'اقبض!'; b.classList.add('bite'); break;
+    case 'reel':  b.textContent = 'شدّ!'; b.classList.add('reel'); break;
+    default:      b.textContent = ''; b.classList.add('off');
+  }
+}
+
+/* ---------- fishing actions ---------- */
+function startCast(){
+  var d = derived();
+  F.st = 'cast'; F.t = 0;
+  var tx = clamp(boat.x + Math.cos(boat.a)*d.castRange, 120, WORLD-120);
+  var ty = clamp(boat.y + Math.sin(boat.a)*d.castRange, 120, WORLD-120);
+  F.from = { x: boat.x + Math.cos(boat.a)*34, y: boat.y + Math.sin(boat.a)*34 };
+  F.target = { x: tx, y: ty };
+  F.bob = { x: F.from.x, y: F.from.y, z: 0 };
+  F.zone = null;
+  sfxCast();
+  setHint('الطعم طاير...');
+  actLabel();
+}
+function onLand(){
+  var hit = null;
+  for (var i=0;i<zones.length;i++){
+    if (Math.hypot(zones[i].x-F.target.x, zones[i].y-F.target.y) < zones[i].r + 45) { hit = zones[i]; break; }
+  }
+  splash(F.target.x, F.target.y, 7);
+  sfxSplash();
+  if (hit){
+    F.zone = hit; F.st = 'wait'; F.biteT = rand(1.5,4.2) * derived().biteMul; F.missT = 0;
+    setHint('استنى... متحركش الطعم');
+  } else {
+    F.st = 'wait'; F.biteT = 0; F.missT = 2.8;
+    setHint('مفيش سمك هنا — ارجع ناحية الدايره المضيئة');
+  }
+  actLabel();
+}
+function retract(msg){
+  F.st = 'idle'; F.bob = null; F.zone = null; F.fish = null;
+  setHint(msg);
+  actLabel();
+}
+function hookFish(){
+  F.fish = rollFish(F.zone.hot);
+  F.st = 'reel'; F.prog = 0.24; F.surge = 0; F.surgeT = 0.55;
+  F.pull = 0.15 + Math.min(0.34, F.fish.wt * 0.007);
+  sfxTap(); buzz(35);
+  setHint('شدّ! دوس بسرعة على الزرار');
+  actLabel();
+}
+function reelTap(){
+  F.prog = Math.min(1, F.prog + derived().reel);
+  sfxTap();
+  if (Math.random() < 0.5) splash(F.bob.x + rand(-8,8), F.bob.y + rand(-8,8), 1);
+  if (F.prog >= 1) landFish();
+}
+function landFish(){
+  var f = F.fish;
+  F.st = 'land'; F.t = 0;
+  save.coins += f.coins; save.caught += 1;
+  score += f.coins;
+  if (score > save.best) save.best = score;
+  if (f.wt > save.bestFishKg) { save.bestFishKg = f.wt; save.bestFish = f.sp.n; }
+  persist(); updateHUD();
+  splash(F.bob.x, F.bob.y, 22);
+  addFloat('+' + f.coins + ' 🪙', F.bob.x, F.bob.y - 20, '#ffd479');
+  sfxCatch(); buzz([30,50,90]);
+  var dead = F.zone;
+  var idx = zones.indexOf(dead);
+  if (idx >= 0) { zones.splice(idx,1); spawnZone(dead); }
+  setHint('صيدة حلوة!');
+  actLabel();
+  F.resultAt = 0.9;
+}
+function showResult(){
+  var f = F.fish;
+  if (!f) return;
+  $('resName').textContent = f.sp.n;
+  $('resWeight').textContent = f.wt.toFixed(1) + ' كجم';
+  $('resCoins').textContent = '+' + f.coins;
+  $('resCoins').setAttribute('dir', 'ltr');
+  $('resScore').textContent = fmt(score);
+  $('resHead').textContent = f.sp.t === 'epic' ? 'صيدة نادرة!' : (f.sp.t === 'rare' ? 'صيدة كبيرة!' : 'صيدة!');
+  drawFishOn($('resFish'), f.sp, f.wt);
+  $('resultSheet').classList.add('open');
+  F.st = 'result';
+  actLabel();
+}
+function closeResult(){
+  $('resultSheet').classList.remove('open');
+  F.st = 'idle'; F.bob = null; F.zone = null; F.fish = null;
+  setHint('روح ناحية الدايره المضيئة وارمي تاني');
+  actLabel();
+}
+function onAction(){
+  initAudio();
+  if (F.st === 'idle') startCast();
+  else if (F.st === 'wait') retract('سحبت الطعم — ارمي تاني');
+  else if (F.st === 'bite') hookFish();
+  else if (F.st === 'reel') reelTap();
+}
+
+/* ---------- shop ---------- */
+function renderShop(){
+  var host = $('shopList');
+  host.innerHTML = '';
+  Object.keys(UPG).forEach(function(k){
+    var u = UPG[k], lvl = save.up[k], maxed = lvl >= u.max, cost = upCost(k);
+    var row = document.createElement('div');
+    row.className = 'up';
+    var dots = '';
+    for (var i=0;i<u.max;i++) dots += '<span class="dot' + (i<lvl?' on':'') + '"></span>';
+    row.innerHTML =
+      '<div class="ic">' + lvl + '</div>' +
+      '<div class="txt"><div class="nm">' + u.name + '</div><div class="ds">' + u.desc + '</div>' +
+      '<div class="lv">' + dots + '</div></div>';
+    var b = document.createElement('button');
+    b.textContent = maxed ? 'أقصى مستوى' : ('🪙 ' + cost);
+    b.disabled = maxed || save.coins < cost;
+    b.addEventListener('click', function(){
+      if (save.up[k] >= u.max || save.coins < upCost(k)) return;
+      save.coins -= upCost(k);
+      save.up[k] += 1;
+      persist(); updateHUD(); renderShop(); sfxBuy();
+      toast('اتطور: ' + u.name);
+    });
+    row.appendChild(b);
+    host.appendChild(row);
+  });
+  $('shopCoins').textContent = fmt(save.coins);
+}
+function openShop(){ initAudio(); renderShop(); $('shopSheet').classList.add('open'); }
+function closeShop(){ $('shopSheet').classList.remove('open'); }
+
+/* ---------- fish drawing ---------- */
+function drawFishShape(g, sp, scale, wag){
+  g.save();
+  g.scale(scale, scale);
+  var body = sp.b, fin = sp.f;
+  var L = 150, H = 62;
+  // tail
+  g.beginPath();
+  g.moveTo(-L*0.46, 0);
+  g.lineTo(-L*0.78, -H*0.72);
+  g.lineTo(-L*0.68, 0);
+  g.lineTo(-L*0.78, H*0.72);
+  g.closePath();
+  g.fillStyle = fin; g.fill();
+  // body
+  g.beginPath();
+  g.moveTo(L*0.5, 0);
+  g.bezierCurveTo(L*0.28, -H*0.62, -L*0.2, -H*0.6, -L*0.48, 0);
+  g.bezierCurveTo(-L*0.2, H*0.6, L*0.28, H*0.62, L*0.5, 0);
+  g.closePath();
+  var grd = g.createLinearGradient(0, -H*0.6, 0, H*0.6);
+  grd.addColorStop(0, body); grd.addColorStop(1, fin);
+  g.fillStyle = grd; g.fill();
+  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 2; g.stroke();
+  // dorsal
+  g.beginPath();
+  g.moveTo(-L*0.06, -H*0.5); g.quadraticCurveTo(L*0.06, -H*1.05, L*0.24, -H*0.42);
+  g.closePath(); g.fillStyle = fin; g.fill();
+  // eye
+  g.beginPath(); g.arc(L*0.32, -H*0.12, 6, 0, 6.283); g.fillStyle = '#fff'; g.fill();
+  g.beginPath(); g.arc(L*0.335, -H*0.12, 3, 0, 6.283); g.fillStyle = '#08131a'; g.fill();
+  // gill
+  g.beginPath(); g.arc(L*0.2, 0, H*0.42, -1.1, 1.1); g.strokeStyle = 'rgba(0,0,0,.15)'; g.lineWidth = 2.5; g.stroke();
+  g.restore();
+}
+function drawFishOn(canvas, sp, wt){
+  var g = canvas.getContext('2d');
+  var w = canvas.width, h = canvas.height;
+  g.clearRect(0,0,w,h);
+  var grd = g.createRadialGradient(w/2, h/2, 10, w/2, h/2, w*0.55);
+  grd.addColorStop(0, 'rgba(120,225,255,.16)'); grd.addColorStop(1, 'rgba(120,225,255,0)');
+  g.fillStyle = grd; g.fillRect(0,0,w,h);
+  g.translate(w/2, h/2);
+  var s = clamp(1.1 + Math.log10(Math.max(0.2, wt))*0.5, 1.0, 2.1);
+  drawFishShape(g, sp, s, 0);
+}
+
+/* ---------- input ---------- */
+var joy = { on:false, id:null, ox:0, oy:0, x:0, y:0, m:0 };
+var joyEl = $('joy'), knobEl = $('knob');
+function showJoy(x,y){
+  joyEl.style.display = 'block';
+  joyEl.style.left = x + 'px'; joyEl.style.top = y + 'px';
+  knobEl.style.transform = 'translate(0,0)';
+}
+function hideJoy(){ joyEl.style.display = 'none'; knobEl.style.transform = 'translate(0,0)'; }
+
+cv.addEventListener('pointerdown', function(e){
+  initAudio();
+  if (joy.on) return;
+  joy.on = true; joy.id = e.pointerId;
+  joy.ox = e.clientX; joy.oy = e.clientY; joy.x = 0; joy.y = 0; joy.m = 0;
+  showJoy(e.clientX, e.clientY);
+  e.preventDefault();
+}, { passive:false });
+cv.addEventListener('pointermove', function(e){
+  if (!joy.on || e.pointerId !== joy.id) return;
+  var dx = e.clientX - joy.ox, dy = e.clientY - joy.oy;
+  var d = Math.hypot(dx, dy), max = 54;
+  if (d > max) { dx *= max/d; dy *= max/d; }
+  knobEl.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  joy.x = dx / max; joy.y = dy / max;
+  joy.m = Math.min(1, Math.hypot(joy.x, joy.y));
+  e.preventDefault();
+}, { passive:false });
+function endJoy(e){
+  if (!joy.on || (e && e.pointerId !== joy.id)) return;
+  joy.on = false; joy.id = null; joy.x = 0; joy.y = 0; joy.m = 0;
+  hideJoy();
+}
+cv.addEventListener('pointerup', endJoy);
+cv.addEventListener('pointercancel', endJoy);
+cv.addEventListener('pointerleave', endJoy);
+document.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+
+$('btnAct').addEventListener('click', function(e){ e.preventDefault(); onAction(); });
+$('btnCam').addEventListener('click', function(e){
+  e.preventDefault(); initAudio();
+  camMode = camMode ? 0 : 1;
+  toast(camMode ? 'منظر قريب من القارب' : 'منظر من فوق');
+});
+$('btnShop').addEventListener('click', function(e){ e.preventDefault(); openShop(); });
+$('btnShop2').addEventListener('click', function(e){ e.preventDefault(); closeResult(); openShop(); });
+$('btnCloseShop').addEventListener('click', function(e){ e.preventDefault(); closeShop(); });
+$('btnNext').addEventListener('click', function(e){ e.preventDefault(); closeResult(); });
+$('btnStart').addEventListener('click', function(e){
+  e.preventDefault(); initAudio();
+  $('startScreen').classList.add('hide');
+  setHint('اسحب إصبعك عشان تسوق، وروح ناحية الدايره المضيئة');
+});
+
+/* ---------- update ---------- */
+function update(dt, time){
+  var d = derived();
+
+  /* steering: stick is in screen space -> world space via -cam.rot */
+  var mag = joy.m;
+  if (mag > 0.14){
+    var sr = -cam.rot, cs = Math.cos(sr), sn = Math.sin(sr);
+    var wx = joy.x*cs - joy.y*sn;
+    var wy = joy.x*sn + joy.y*cs;
+    var want = Math.atan2(wy, wx);
+    var da = ((want - boat.a + Math.PI*3) % (Math.PI*2)) - Math.PI;
+    var mt = d.turn * dt;
+    boat.a += clamp(da, -mt, mt);
+    var targetV = d.maxSpeed * Math.min(1, mag*1.1);
+    boat.v += (targetV - boat.v) * Math.min(1, dt*2.4);
+  } else {
+    boat.v += (0 - boat.v) * Math.min(1, dt*1.1);
+  }
+  boat.x += Math.cos(boat.a) * boat.v * dt;
+  boat.y += Math.sin(boat.a) * boat.v * dt;
+
+  /* world bounds */
+  var m = 90;
+  if (boat.x < m) { boat.x = m; boat.v *= 0.5; }
+  if (boat.y < m) { boat.y = m; boat.v *= 0.5; }
+  if (boat.x > WORLD-m) { boat.x = WORLD-m; boat.v *= 0.5; }
+  if (boat.y > WORLD-m) { boat.y = WORLD-m; boat.v *= 0.5; }
+
+  /* island collision */
+  for (var i=0;i<islands.length;i++){
+    var isl = islands[i];
+    var dx = boat.x-isl.x, dy = boat.y-isl.y, dd = Math.hypot(dx,dy);
+    var rr = isl.r + 34;
+    if (dd < rr && dd > 0.01){
+      boat.x = isl.x + dx/dd*rr; boat.y = isl.y + dy/dd*rr;
+      boat.v *= 0.35;
+      if (Math.random() < 0.4) splash(boat.x, boat.y, 2);
+    }
+  }
+
+  /* camera */
+  var look = camMode ? 70 : boat.v*0.32;
+  var tx = boat.x + Math.cos(boat.a)*look;
+  var ty = boat.y + Math.sin(boat.a)*look;
+  var baseZoom = camMode ? 2.0 : 0.95;
+  var fishing = !!(F.bob && (F.st === 'cast' || F.st === 'wait' || F.st === 'bite' || F.st === 'reel'));
+  if (fishing){
+    var bd = Math.hypot(F.bob.x-boat.x, F.bob.y-boat.y);
+    if (!camMode){
+      baseZoom = clamp(0.95*220/(bd+80), 0.52, 0.95);
+      tx = (boat.x + F.bob.x) * 0.5;
+      ty = (boat.y + F.bob.y) * 0.5;
+    } else {
+      tx = boat.x + (F.bob.x-boat.x)*0.38 + Math.cos(boat.a)*40;
+      ty = boat.y + (F.bob.y-boat.y)*0.38 + Math.sin(boat.a)*40;
+    }
+  }
+  TZ = baseZoom;
+  cam.x += (tx-cam.x) * Math.min(1, dt*3.4);
+  cam.y += (ty-cam.y) * Math.min(1, dt*3.4);
+  TR = camMode ? (-Math.PI/2 - boat.a) : 0;
+  var dr = ((TR - cam.rot + Math.PI*3) % (Math.PI*2)) - Math.PI;
+  cam.rot += dr * Math.min(1, dt*3.2);
+  cam.zoom += (TZ - cam.zoom) * Math.min(1, dt*3.0);
+
+  /* wake */
+  if (boat.v > 25 && Math.random() < Math.min(1, dt*40*boat.v/d.maxSpeed)){
+    parts.push({
+      x: boat.x - Math.cos(boat.a)*30 + rand(-9,9),
+      y: boat.y - Math.sin(boat.a)*30 + rand(-9,9),
+      vx: -Math.cos(boat.a)*rand(10,40) + rand(-18,18),
+      vy: -Math.sin(boat.a)*rand(10,40) + rand(-18,18),
+      life: rand(0.45,0.9), t:0, r: rand(1.4,3.2), foam:true
+    });
+  }
+
+  /* fishing */
+  F.t += dt;
+  if (F.st === 'cast'){
+    var p = Math.min(1, F.t/0.42);
+    F.bob.x = F.from.x + (F.target.x-F.from.x)*p;
+    F.bob.y = F.from.y + (F.target.y-F.from.y)*p;
+    F.bob.z = Math.sin(p*Math.PI) * 46;
+    if (p >= 1) onLand();
+  } else if (F.st === 'wait'){
+    F.bob.z = Math.sin(time*0.004)*2.5;
+    if (F.missT > 0){
+      F.missT -= dt;
+      if (F.missT <= 0) retract('مفيش سمك هنا — دوّر على دايره مضيئة تانية');
+    } else {
+      F.biteT -= dt;
+      if (F.biteT <= 0){
+        F.st = 'bite'; F.biteT = 1.6;
+        sfxBite(); buzz(70);
+        setHint('اقبض دلوقتي! دوس على الزرار');
+        actLabel();
+      }
+    }
+  } else if (F.st === 'bite'){
+    F.biteT -= dt;
+    if (F.biteT <= 0) retract('السمكة خدت الطعم وهربت — جرّب تاني');
+  } else if (F.st === 'reel'){
+    F.surgeT -= dt;
+    if (F.surgeT <= 0){
+      F.surge = rand(0.1, 0.4) * (0.6 + Math.min(1.2, F.fish.wt/22));
+      F.surgeT = rand(0.55, 1.3);
+    }
+    F.surge = Math.max(0, F.surge - dt*0.9);
+    F.prog -= (F.pull + F.surge) * dt;
+    F.bob.x += Math.cos(time*0.006)*1.2;
+    F.bob.y += Math.sin(time*0.007)*1.2;
+    if (F.prog <= 0){
+      var nm = F.fish.sp.n;
+      F.st = 'idle'; F.bob = null; F.zone = null; F.fish = null;
+      sfxFail(); buzz(120);
+      setHint('السمكة هربت! (' + nm + ') — جرّب تاني');
+      actLabel();
+    }
+  } else if (F.st === 'land'){
+    if (F.resultAt > 0){ F.resultAt -= dt; if (F.resultAt <= 0) showResult(); }
+  }
+
+  /* particles */
+  for (var pi=parts.length-1; pi>=0; pi--){
+    var q = parts[pi];
+    q.t += dt;
+    q.x += q.vx*dt; q.y += q.vy*dt;
+    q.vx *= 0.96; q.vy *= 0.96;
+    if (q.t >= q.life) parts.splice(pi,1);
+  }
+  for (var ri=rings.length-1; ri>=0; ri--){
+    rings[ri].t += dt;
+    if (rings[ri].t >= rings[ri].life) rings.splice(ri,1);
+  }
+  for (var fi=floats.length-1; fi>=0; fi--){
+    var fl = floats[fi]; fl.t += dt; fl.y -= 26*dt;
+    if (fl.t >= fl.life) floats.splice(fi,1);
+  }
+  if (parts.length > 420) parts.splice(0, parts.length-420);
+
+  /* hint text for driving */
+  if (F.st === 'idle'){
+    var near = nearestZone();
+    if (near && near.d < near.z.r + 240) setHint('قربت من دايره سمك — دوس «ارمي الطعم»');
+    else setHint('سوق ناحية الدايره المضيئة');
+  }
+}
+
+function nearestZone(){
+  var best = null, bd = 1e9;
+  for (var i=0;i<zones.length;i++){
+    var dd = Math.hypot(zones[i].x-boat.x, zones[i].y-boat.y);
+    if (dd < bd) { bd = dd; best = zones[i]; }
+  }
+  return best ? { z: best, d: bd } : null;
+}
+
+/* ---------- render ---------- */
+function drawWater(time){
+  var g = ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0, '#0a3d51');
+  g.addColorStop(0.5, '#072a38');
+  g.addColorStop(1, '#04161e');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,VW,VH);
+}
+
+function drawWavelets(time){
+  var rad = Math.hypot(VW,VH)/2/cam.zoom + 260;
+  var step = 96;
+  var x0 = cam.x - rad, x1 = cam.x + rad, y0 = cam.y - rad, y1 = cam.y + rad;
+  var t = time*0.0014;
+  var n = 0;
+  for (var gx = Math.floor(x0/step)*step; gx <= x1; gx += step){
+    for (var gy = Math.floor(y0/step)*step; gy <= y1; gy += step){
+      var ph = Math.sin(t*1.3 + gx*0.013 + gy*0.011);
+      var a = 0.055 + 0.06*(ph*0.5+0.5);
+      var x = gx + Math.sin(gy*0.012 + t*0.4)*18;
+      var y = gy + Math.cos(gx*0.01 + t*0.3)*12;
+      var r = 13 + ph*5;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(2.5, 0.85);
+      ctx.beginPath();
+      ctx.arc(0, 0, r, Math.PI*1.04, Math.PI*1.96);
+      ctx.strokeStyle = 'rgba(155,232,255,' + a.toFixed(3) + ')';
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+      ctx.restore();
+      n++;
+      if (n % 9 === 0){
+        var g2 = (Math.sin(t*3 + gx*0.02) * 0.5 + 0.5);
+        ctx.beginPath();
+        ctx.arc(x + r*0.5, y - r*0.9, 1.6 + g2*1.4, 0, 6.283);
+        ctx.fillStyle = 'rgba(220,250,255,' + (0.10 + 0.22*g2).toFixed(3) + ')';
+        ctx.fill();
+      }
+    }
+  }
+}
+
+function drawIslands(){
+  for (var i=0;i<islands.length;i++){
+    var s = islands[i], r = s.r;
+    var grd = ctx.createRadialGradient(s.x, s.y, r*0.2, s.x, s.y, r*1.25);
+    grd.addColorStop(0, 'rgba(120,220,240,.30)');
+    grd.addColorStop(1, 'rgba(120,220,240,0)');
+    ctx.beginPath(); ctx.arc(s.x, s.y, r*1.25, 0, 6.283); ctx.fillStyle = grd; ctx.fill();
+    ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, 6.283);
+    ctx.fillStyle = '#2a4a3d'; ctx.fill();
+    ctx.beginPath(); ctx.arc(s.x, s.y, r*0.82, 0, 6.283);
+    ctx.fillStyle = '#3d6a52'; ctx.fill();
+    ctx.beginPath();
+    var pts = 9;
+    for (var p=0;p<pts;p++){
+      var ang = p/pts*6.283;
+      var rr = r*0.58*(0.72 + 0.28*Math.abs(Math.sin(s.sd + p*1.7)));
+      var px = s.x + Math.cos(ang)*rr, py = s.y + Math.sin(ang)*rr;
+      if (p===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fillStyle = '#54715a'; ctx.fill();
+  }
+}
+
+function drawZones(time){
+  var near = nearestZone();
+  for (var i=0;i<zones.length;i++){
+    var z = zones[i];
+    var isNear = near && near.z === z;
+    var pulse = (time*0.0006 + z.ph) % 1;
+    var grd = ctx.createRadialGradient(z.x, z.y, 0, z.x, z.y, z.r);
+    var al = z.hot ? 0.28 : 0.2;
+    grd.addColorStop(0, 'rgba(110,240,255,' + al + ')');
+    grd.addColorStop(0.6, 'rgba(110,240,255,' + (al*0.35).toFixed(3) + ')');
+    grd.addColorStop(1, 'rgba(110,240,255,0)');
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 6.283); ctx.fillStyle = grd; ctx.fill();
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r*(0.4+0.6*pulse), 0, 6.283);
+    ctx.strokeStyle = 'rgba(140,245,255,' + (0.4*(1-pulse)).toFixed(3) + ')';
+    ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.arc(z.x, z.y, z.r*0.94, 0, 6.283);
+    ctx.strokeStyle = isNear ? 'rgba(180,255,255,.55)' : 'rgba(120,230,255,.18)';
+    ctx.lineWidth = isNear ? 4 : 2; ctx.stroke();
+    /* fish shadows inside */
+    for (var f=0; f<3; f++){
+      var a2 = time*0.0004 + f*2.1 + z.ph;
+      var fx = z.x + Math.cos(a2)*(z.r*0.45), fy = z.y + Math.sin(a2*1.3)*(z.r*0.4);
+      ctx.save(); ctx.translate(fx, fy); ctx.rotate(a2*1.4);
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath(); ctx.ellipse(0,0,13,5,0,0,6.283); ctx.fillStyle = '#06222c'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12,0); ctx.lineTo(-19,-5); ctx.lineTo(-19,5); ctx.closePath(); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+    if (z.hot){
+      ctx.beginPath(); ctx.arc(z.x, z.y, 6, 0, 6.283);
+      ctx.fillStyle = 'rgba(255,215,120,.9)'; ctx.fill();
+    }
+  }
+}
+
+function drawWake(){
+  var k = Math.min(1, boat.v/230);
+  if (k < 0.08) return;
+  ctx.save();
+  ctx.translate(boat.x, boat.y);
+  ctx.rotate(boat.a);
+  ctx.lineCap = 'round';
+  for (var sgn = -1; sgn <= 1; sgn += 2){
+    ctx.beginPath();
+    ctx.moveTo(-24, sgn*8);
+    ctx.quadraticCurveTo(-24-32*k, sgn*18*k, -24-74*k, sgn*(24*k+5));
+    ctx.strokeStyle = 'rgba(225,250,255,' + (0.22*k).toFixed(3) + ')';
+    ctx.lineWidth = 0.8 + 4*k;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBoat(){
+  ctx.save();
+  ctx.translate(boat.x, boat.y);
+  ctx.rotate(boat.a);
+  /* shadow */
+  ctx.beginPath(); ctx.ellipse(0, 4, 36, 16, 0, 0, 6.283);
+  ctx.fillStyle = 'rgba(0,10,16,.35)'; ctx.fill();
+  /* hull */
+  var grd = ctx.createLinearGradient(0,-14,0,14);
+  grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.5, '#dfeaf0'); grd.addColorStop(1, '#9fb4c0');
+  ctx.beginPath();
+  ctx.moveTo(36,0);
+  ctx.quadraticCurveTo(14,13,-24,11);
+  ctx.lineTo(-30,0);
+  ctx.lineTo(-24,-11);
+  ctx.quadraticCurveTo(14,-13,36,0);
+  ctx.closePath();
+  ctx.fillStyle = grd; ctx.fill();
+  ctx.strokeStyle = '#0b2733'; ctx.lineWidth = 2; ctx.stroke();
+  /* deck stripe */
+  ctx.beginPath(); ctx.moveTo(20,0); ctx.lineTo(-22,0);
+  ctx.strokeStyle = 'rgba(10,60,80,.25)'; ctx.lineWidth = 2; ctx.stroke();
+  /* cabin */
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(-16,-9,22,18,4); } else { ctx.rect(-16,-9,22,18); }
+  ctx.fillStyle = '#17516b'; ctx.fill();
+  ctx.strokeStyle = '#0a2f40'; ctx.lineWidth = 1.5; ctx.stroke();
+  /* windshield */
+  ctx.beginPath(); ctx.moveTo(6,-8); ctx.lineTo(12,-5); ctx.lineTo(12,5); ctx.lineTo(6,8); ctx.closePath();
+  ctx.fillStyle = 'rgba(160,235,255,.85)'; ctx.fill();
+  /* rod at bow */
+  ctx.beginPath(); ctx.moveTo(24,-6); ctx.lineTo(46,-22);
+  ctx.strokeStyle = '#2b2118'; ctx.lineWidth = 2.4; ctx.stroke();
+  ctx.restore();
+}
+
+function drawLine(){
+  if (!F.bob) return;
+  var rx = boat.x + Math.cos(boat.a)*46 - Math.sin(boat.a)*22;
+  var ry = boat.y + Math.sin(boat.a)*46 + Math.cos(boat.a)*22;
+  var bx = F.bob.x, by = F.bob.y - (F.bob.z||0);
+  var mx = (rx+bx)/2, my = (ry+by)/2 + 16;
+  ctx.beginPath();
+  ctx.moveTo(rx, ry);
+  ctx.quadraticCurveTo(mx, my, bx, by);
+  ctx.strokeStyle = 'rgba(235,250,255,.75)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  /* bobber */
+  var bz = F.bob.z || 0;
+  ctx.beginPath(); ctx.arc(bx, by, 6 + bz*0.05, 0, 6.283);
+  ctx.fillStyle = '#ff5d4d'; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.beginPath(); ctx.arc(bx, by, 12 + Math.sin(performance.now()*0.006)*3, 0, 6.283);
+  ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function drawParts(){
+  for (var i=0;i<parts.length;i++){
+    var q = parts[i], k = 1 - q.t/q.life;
+    ctx.beginPath(); ctx.arc(q.x, q.y, q.r*(0.6+k*0.8), 0, 6.283);
+    ctx.fillStyle = q.foam ? 'rgba(225,250,255,' + (0.42*k).toFixed(3) + ')' : 'rgba(190,240,255,' + (0.7*k).toFixed(3) + ')';
+    ctx.fill();
+  }
+  for (var r=0;r<rings.length;r++){
+    var g = rings[r], p = g.t/g.life;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r0 + (g.r1-g.r0)*p, 0, 6.283);
+    ctx.strokeStyle = 'rgba(220,250,255,' + (0.5*(1-p)).toFixed(3) + ')';
+    ctx.lineWidth = 2.4*(1-p)+0.6; ctx.stroke();
+  }
+}
+
+function drawFloats(){
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (var i=0;i<floats.length;i++){
+    var f = floats[i], k = 1 - f.t/f.life;
+    ctx.globalAlpha = Math.max(0, k);
+    ctx.font = '900 22px system-ui, Tahoma, sans-serif';
+    ctx.fillStyle = f.col;
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 4;
+    ctx.strokeText(f.txt, f.x, f.y);
+    ctx.fillText(f.txt, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawCompass(){
+  var n = nearestZone();
+  if (!n || F.st !== 'idle') return;
+  var ang = Math.atan2(n.z.y-boat.y, n.z.x-boat.x) - cam.rot;
+  var cx = VW/2, cy = VH - 150;
+  var dist = Math.round(n.d / 10);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(ang + Math.PI/2);
+  ctx.beginPath();
+  ctx.moveTo(0,-15); ctx.lineTo(11,10); ctx.lineTo(0,4); ctx.lineTo(-11,10);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(140,245,255,.8)'; ctx.fill();
+  ctx.restore();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = '800 12px system-ui, Tahoma, sans-serif';
+  ctx.fillStyle = 'rgba(190,240,255,.85)';
+  ctx.fillText(dist + ' م', cx, cy + 20);
+}
+
+function drawReelBar(){
+  if (F.st !== 'reel') return;
+  var w = Math.min(260, VW*0.66), h = 16;
+  var x = (VW-w)/2, y = VH*0.30;
+  ctx.fillStyle = 'rgba(3,20,28,.72)';
+  if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x-4,y-4,w+8,h+8,12); ctx.fill(); }
+  else ctx.fillRect(x-4,y-4,w+8,h+8);
+  var p = clamp(F.prog,0,1);
+  var grd = ctx.createLinearGradient(x,0,x+w,0);
+  grd.addColorStop(0, '#ff6a4d'); grd.addColorStop(0.6, '#ffd479'); grd.addColorStop(1, '#2fd6a8');
+  ctx.fillStyle = grd;
+  if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x,y,Math.max(6,w*p),h,8); ctx.fill(); }
+  else ctx.fillRect(x,y,Math.max(6,w*p),h);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.font = '900 15px system-ui, Tahoma, sans-serif';
+  ctx.fillStyle = '#fff';
+  ctx.fillText('شدّ بسرعة! (' + Math.round(p*100) + '%)', VW/2, y - 8);
+}
+
+function drawBite(){
+  if (F.st !== 'bite') return;
+  var t = performance.now()*0.008;
+  ctx.save();
+  ctx.translate(VW/2, VH*0.34);
+  var s = 1 + Math.sin(t)*0.12;
+  ctx.scale(s,s);
+  ctx.beginPath(); ctx.arc(0,0,42,0,6.283);
+  ctx.fillStyle = 'rgba(255,190,80,.9)'; ctx.fill();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 46px system-ui, Tahoma, sans-serif';
+  ctx.fillStyle = '#3a1c00';
+  ctx.fillText('!', 0, 3);
+  ctx.restore();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 20px system-ui, Tahoma, sans-serif';
+  ctx.fillStyle = '#ffe6b0';
+  ctx.fillText('فيه سمكة بتعض!', VW/2, VH*0.34 + 78);
+}
+
+function render(time){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  drawWater(time);
+
+  ctx.save();
+  ctx.translate(VW/2, VH*0.56);
+  ctx.scale(cam.zoom, cam.zoom);
+  ctx.rotate(cam.rot);
+  ctx.translate(-cam.x, -cam.y);
+
+  drawWavelets(time);
+  drawIslands();
+  drawZones(time);
+  drawParts();
+  drawWake();
+  drawBoat();
+  drawLine();
+  drawFloats();
+
+  ctx.restore();
+
+  drawCompass();
+  drawReelBar();
+  drawBite();
+
+  /* vignette */
+  var vg = ctx.createRadialGradient(VW/2, VH/2, Math.min(VW,VH)*0.35, VW/2, VH/2, Math.max(VW,VH)*0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,6,10,.55)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0,0,VW,VH);
+}
+
+/* ---------- loop ---------- */
+var last = 0;
+function frame(ts){
+  if (!last) last = ts;
+  var dt = Math.min(0.05, (ts-last)/1000);
+  last = ts;
+  update(dt, ts);
+  render(ts);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- boot ---------- */
+function bootHUD(){
+  updateHUD();
+  actLabel();
+  $('startBest').textContent = 'أفضل نتيجة: ' + fmt(save.best) +
+    (save.bestFish ? (' · أكبر صيدة: ' + save.bestFish + ' ' + save.bestFishKg.toFixed(1) + ' كجم') : ' · أكبر صيدة: —');
+}
+bootHUD();
+
+/* debug hook (harmless, used for automated checks) */
+window.__DH = {
+  state: function(){
+    return { st: F.st, coins: save.coins, score: score, best: save.best, caught: save.caught,
+      zones: zones.length, boat: {x:boat.x, y:boat.y, a:boat.a, v:boat.v},
+      near: (function(){ var n = nearestZone(); return n ? Math.round(n.d) : -1; })(),
+      prog: F.prog, up: save.up };
+  },
+  teleportToZone: function(i){
+    var z = zones[i||0];
+    if (!z) return false;
+    boat.x = z.x - z.r - 120; boat.y = z.y; boat.a = 0; boat.v = 0;
+    cam.x = boat.x; cam.y = boat.y;
+    return true;
+  },
+  act: onAction,
+  setJoy: function(x,y){ joy.x = x; joy.y = y; joy.m = Math.min(1, Math.hypot(x,y)); joy.on = (joy.m>0); },
+  reset: function(){ try { localStorage.removeItem(KEY); } catch(e){} save.coins=0; save.best=0; save.caught=0; save.bestFish=''; save.bestFishKg=0; save.up={engine:1,rod:1,line:1,bait:1}; score=0; updateHUD(); }
+};
+})();
+</script>
+</body>
+</html>
